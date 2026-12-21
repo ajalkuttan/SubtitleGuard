@@ -23,7 +23,7 @@ SubtitleGuard is a free, open-source tool that checks subtitle structure, timing
 ## Installation (Windows PowerShell)
 
 ```powershell
-git clone https://github.com/YOUR-USERNAME/SubtitleGuard.git
+git clone https://github.com/ajalkuttan/SubtitleGuard.git
 cd SubtitleGuard
 
 py -3 -m venv .venv
