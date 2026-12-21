@@ -1,0 +1,10 @@
+[project]
+name = "subtitleguard"
+version = "1.0.0"
+description = "Subtitle quality assurance for SRT files"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+readme = "README.md"
+
+[tool.unittest]
+start-directory = "tests"
