@@ -1,3 +1,3 @@
-"""SubtitleGuard subtitle validation package."""
+"""SubtitleGuard subtitle QA package."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

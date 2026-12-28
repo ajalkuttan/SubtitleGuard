@@ -1,30 +1,8 @@
-# Contributing to SubtitleGuard
+# Contributing
 
-Thanks for considering a contribution.
+1. Fork the repository and create a focused branch.
+2. Add or update tests for your change.
+3. Run `python -m unittest discover -s tests -v`.
+4. Open a pull request describing the change and test results.
 
-## Before opening an issue
-
-- Search existing issues to avoid duplicates.
-- Use a minimal SRT sample that reproduces the problem.
-- Remove personal, confidential or copyrighted content from examples.
-
-## Development setup
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-## Tests
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-## Pull requests
-
-- Explain the problem and proposed change.
-- Include tests for bug fixes and new validation behavior.
-- Keep changes focused.
-- Do not commit virtual environments, credentials or private media.
+Do not submit private subtitle files, credentials or copyrighted media samples.
