@@ -28,11 +28,21 @@ class ValidatorV2Tests(unittest.TestCase):
         result = validate_srt(source)
         self.assertIn("OVERLAP", [x["code"] for x in result["issues"]])
 
+    def test_detects_nested_overlap_with_earlier_cue(self):
+        source = (
+            "1\n00:00:00,000 --> 00:00:10,000\nA\n\n"
+            "2\n00:00:01,000 --> 00:00:02,000\nB\n\n"
+            "3\n00:00:03,000 --> 00:00:04,000\nC"
+        )
+        result = validate_srt(source)
+        overlap_issues = [x for x in result["issues"] if x["code"] == "OVERLAP"]
+        self.assertEqual(len(overlap_issues), 2)
+        self.assertIn("cue 1", overlap_issues[1]["message"])
+
     def test_detects_out_of_order(self):
         source = "1\n00:00:05,000 --> 00:00:06,000\nA\n\n2\n00:00:01,000 --> 00:00:02,000\nB"
         result = validate_srt(source)
-        codes = [x["code"] for x in result["issues"]]
-        self.assertIn("OUT_OF_ORDER", codes)
+        self.assertIn("OUT_OF_ORDER", [x["code"] for x in result["issues"]])
 
     def test_detects_duplicate_numbers(self):
         source = "1\n00:00:01,000 --> 00:00:02,000\nA\n\n1\n00:00:03,000 --> 00:00:04,000\nB"
@@ -47,6 +57,21 @@ class ValidatorV2Tests(unittest.TestCase):
     def test_detects_empty_cue_text(self):
         result = validate_srt("1\n00:00:01,000 --> 00:00:02,000\n")
         self.assertIn("EMPTY_TEXT", [x["code"] for x in result["issues"]])
+
+    def test_empty_cue_does_not_affect_reading_statistics(self):
+        source = (
+            "1\n00:00:00,000 --> 00:00:10,000\n\n"
+            "2\n00:00:10,000 --> 00:00:12,000\n1234"
+        )
+        stats = validate_srt(source)["stats"]
+        self.assertEqual(stats["display_seconds"], 2.0)
+        self.assertEqual(stats["average_cps"], 2.0)
+
+    def test_detects_zero_duration(self):
+        source = "1\n00:00:02,000 --> 00:00:02,000\nHello"
+        result = validate_srt(source)
+        self.assertIn("NON_POSITIVE_DURATION", [x["code"] for x in result["issues"]])
+        self.assertEqual(result["stats"]["display_seconds"], 0.0)
 
     def test_detects_media_duration_exceeded(self):
         source = "1\n00:00:01,000 --> 00:00:06,000\nHello"
@@ -66,8 +91,13 @@ class ValidatorV2Tests(unittest.TestCase):
         self.assertAlmostEqual(result["stats"]["average_cps"], 20 / 11)
 
     def test_rejects_invalid_thresholds(self):
-        with self.assertRaises(ValueError):
-            validate_srt("", cps_limit=0)
+        invalid = (
+            {"cps_limit": 0}, {"cps_limit": -1}, {"gap_limit": -0.1},
+            {"max_line_chars": 0}, {"max_lines": 0}, {"media_duration": -1},
+        )
+        for kwargs in invalid:
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                validate_srt("", **kwargs)
 
 
 if __name__ == "__main__":

@@ -101,9 +101,14 @@ def validate_srt(
     max_line_chars: int = 42,
     max_lines: int = 2,
 ) -> dict[str, Any]:
-    """Validate structure, chronology, timing, reading speed and line layout."""
+    """Validate structure, chronology, timing, reading speed and line layout.
+
+    Character counts use Python Unicode code points after removing whitespace and
+    markup tags. This is deterministic, but may differ from visible grapheme counts
+    for scripts that use combining marks.
+    """
     if cps_limit <= 0 or gap_limit < 0 or max_line_chars < 1 or max_lines < 1:
-        raise ValueError("Validation thresholds must be positive (gap_limit may be zero).")
+        raise ValueError("cps_limit and line limits must be positive; gap_limit may be zero.")
     if media_duration is not None and media_duration < 0:
         raise ValueError("media_duration cannot be negative.")
 
@@ -114,22 +119,25 @@ def validate_srt(
             issues.append(_issue("Error", number, "DUPLICATE_CUE_NUMBER",
                                  f"Cue number {number} appears {count} times."))
 
-    starts: list[float] = []
-    ends: list[float] = []
     valid_durations: list[float] = []
     char_counts: list[int] = []
     cps_values: list[float] = []
     total_chars = 0
 
-    # Check each cue independently.
     for cue in cues:
         number, start, end = cue["number"], cue["start"], cue["end"]
-        starts.append(start)
-        ends.append(end)
         duration = end - start
         if duration <= 0:
             issues.append(_issue("Error", number, "NON_POSITIVE_DURATION",
                                  "Cue end time must be later than start time."))
+            continue
+
+        # Empty cues remain part of chronology checks, but do not contribute to
+        # display-time or reading-speed statistics because they display no text.
+        if not cue["text"]:
+            if media_duration is not None and end > media_duration:
+                issues.append(_issue("Error", number, "EXCEEDS_MEDIA_DURATION",
+                                     f"Cue ends at {end:.3f}s, beyond media duration {media_duration:.3f}s."))
             continue
 
         valid_durations.append(duration)
@@ -157,17 +165,30 @@ def validate_srt(
             issues.append(_issue("Error", number, "EXCEEDS_MEDIA_DURATION",
                                  f"Cue ends at {end:.3f}s, beyond media duration {media_duration:.3f}s."))
 
-    # Chronology and overlaps are checked against the immediately preceding cue in file order.
-    for previous, current in zip(cues, cues[1:]):
-        if current["start"] < previous["start"]:
-            issues.append(_issue("Error", current["number"], "OUT_OF_ORDER",
+    # Compare each cue with the furthest-ending earlier cue in file order. This
+    # catches nested overlaps that an adjacent-pair comparison can miss.
+    furthest_end: float | None = None
+    furthest_end_cue: int | str | None = None
+    previous_start: float | None = None
+    for cue in cues:
+        start, end, number = cue["start"], cue["end"], cue["number"]
+        if previous_start is not None and start < previous_start:
+            issues.append(_issue("Error", number, "OUT_OF_ORDER",
                                  "Cue starts before the preceding cue in file order."))
-        if current["start"] < previous["end"]:
-            issues.append(_issue("Error", current["number"], "OVERLAP",
-                                 f"Cue overlaps the preceding cue by {previous['end'] - current['start']:.3f}s."))
-        elif current["start"] - previous["end"] > gap_limit:
-            issues.append(_issue("Warning", current["number"], "LONG_GAP",
-                                 f"There is a {current['start'] - previous['end']:.2f}s gap before this cue."))
+
+        if furthest_end is not None:
+            if start < furthest_end:
+                issues.append(_issue("Error", number, "OVERLAP",
+                                     f"Cue overlaps an earlier cue (cue {furthest_end_cue}) by "
+                                     f"{furthest_end - start:.3f}s."))
+            elif start - furthest_end > gap_limit:
+                issues.append(_issue("Warning", number, "LONG_GAP",
+                                     f"There is a {start - furthest_end:.2f}s gap before this cue."))
+
+        if furthest_end is None or end > furthest_end:
+            furthest_end = end
+            furthest_end_cue = number
+        previous_start = start
 
     if cues and cues[0]["start"] > gap_limit:
         issues.append(_issue("Warning", cues[0]["number"], "INITIAL_GAP",
@@ -181,7 +202,6 @@ def validate_srt(
         "display_seconds": total_duration,
         "longest_cue_seconds": max(valid_durations, default=0.0),
         "average_chars": mean(char_counts) if char_counts else 0.0,
-        # Duration-weighted overall CPS is more meaningful than averaging cue CPS values.
         "average_cps": total_chars / total_duration if total_duration > 0 else 0.0,
         "maximum_cps": max(cps_values, default=0.0),
     }

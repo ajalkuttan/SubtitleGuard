@@ -23,7 +23,7 @@ SubtitleGuard is a local-first subtitle quality assurance tool for SubRip (`.srt
 git clone https://github.com/ajalkuttan/SubtitleGuard.git
 cd SubtitleGuard
 py -3 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
@@ -42,7 +42,7 @@ Reading-speed and line-layout thresholds are configurable heuristics, not univer
 
 ## Privacy
 
-Uploaded subtitle content is processed locally by the running app. Subtitle content is processed locally by the application. No external subtitle-processing service is used.
+SubtitleGuard processes uploaded subtitle content locally within the running application. No external subtitle-processing service is used.
 
 ## Contributing
 
