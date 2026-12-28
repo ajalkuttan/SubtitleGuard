@@ -42,7 +42,7 @@ Reading-speed and line-layout thresholds are configurable heuristics, not univer
 
 ## Privacy
 
-SubtitleGuard processes uploaded subtitle content locally within the running application. No external subtitle-processing service is used.
+SubtitleGuard processes uploaded subtitle content within the running application and does not send it to an external subtitle-processing service. When using a remotely hosted instance, uploaded files are transmitted to that hosting server for processing.
 
 ## Contributing
 
