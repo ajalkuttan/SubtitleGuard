@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.0.0 - Initial MVP
+## 2.0.0 - Validation engine redevelopment
 
-- Added SRT parser and validator.
-- Added timestamp, overlap, ordering and duration checks.
-- Added reading-speed and long-gap warnings.
-- Added Streamlit user interface.
-- Added JSON and CSV report downloads.
-- Added unit tests and project documentation.
+- Improved SRT parsing and timestamp validation.
+- Added duplicate cue-number, line-length and line-count diagnostics.
+- Corrected average CPS to use total characters divided by total display duration.
+- Removed lossy CP1252 fallback; invalid UTF-8 is now reported clearly.
+- Expanded automated regression coverage.
+- Added configurable reading-speed, gap, maximum line-length and maximum line-count thresholds.

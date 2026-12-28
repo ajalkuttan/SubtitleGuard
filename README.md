@@ -1,48 +1,34 @@
 # SubtitleGuard
 
-**Subtitle quality assurance for SubRip (SRT) subtitle files.**
-
-SubtitleGuard is a free, open-source tool that checks subtitle structure, timing, reading speed and basic synchronization against a supplied media duration. It supports Unicode subtitle text, including Malayalam.
+SubtitleGuard is a local-first subtitle quality assurance tool for SubRip (`.srt`) files. It checks subtitle structure, timing, reading speed, line layout and Unicode text.
 
 ## Features
 
-- Parse and validate SRT subtitle files.
-- Detect malformed or missing timestamps.
-- Detect empty cues, non-positive durations, out-of-order cues and overlaps.
-- Flag long gaps and high reading-speed cues.
-- Optionally check subtitle timestamps against a manually entered media duration.
-- Export JSON and CSV validation reports.
-- Run locally using a Streamlit interface.
+* SRT parsing with UTF-8 and UTF-8 BOM support.
+* Detect malformed timestamps, empty cues and invalid durations.
+* Detect cue overlaps, out-of-order cues and duplicate cue numbers.
+* Warn about high reading speed, long gaps and line-layout issues.
+* Optionally compare subtitle timestamps with a supplied media duration.
+* Export JSON and CSV reports.
+* Malayalam and other Unicode text support.
 
 ## Requirements
 
-- Python 3.10 or newer.
-- Windows, macOS or Linux.
-- Internet connection for the initial dependency installation.
+* Python 3.10+
+* Windows, macOS or Linux
 
-## Installation (Windows PowerShell)
+## Windows installation
 
 ```powershell
 git clone https://github.com/ajalkuttan/SubtitleGuard.git
 cd SubtitleGuard
-
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-
+python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-If PowerShell blocks virtual-environment activation, use this command for the current terminal session:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-Then open the local URL printed by Streamlit, usually `http://localhost:8501`.
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal and activate again.
 
 ## Run tests
 
@@ -50,36 +36,17 @@ Then open the local URL printed by Streamlit, usually `http://localhost:8501`.
 python -m unittest discover -s tests -v
 ```
 
-## Usage
-
-1. Start the app with `streamlit run app.py`.
-2. Upload an `.srt` file.
-3. Adjust the reading-speed and long-gap thresholds if required.
-4. Optionally enter the audio/video duration in seconds.
-5. Review errors and warnings.
-6. Download the JSON or CSV report.
-
 ## Validation notes
 
-Reading-speed checks are heuristic. Subtitle readability depends on language, line breaks, display size, audience and context. A warning is not automatically proof that a subtitle is incorrect.
+Reading-speed and line-layout thresholds are configurable heuristics, not universal subtitle standards. Review warnings in context, especially for Malayalam and other scripts where word and character segmentation differ. The media-duration check uses a duration entered by the user; automatic media probing is not included yet.
 
-The media-duration comparison uses a duration entered by the user; the first release does not automatically inspect audio or video files.
+## Privacy
 
-## Project status
-
-This is the initial MVP. Contributions, bug reports and feature suggestions are welcome. Please include a small sample SRT file when reporting parsing bugs, and remove private or copyrighted material before sharing.
+SubtitleGuard processes uploaded subtitle content locally within the running application. No external subtitle-processing service is used.
 
 ## Contributing
 
-1. Fork the repository.
-2. Create a branch for your change.
-3. Add or update tests.
-4. Run `python -m unittest discover -s tests -v`.
-5. Open a pull request describing the change.
-
-## Security
-
-Do not commit private subtitle files, API keys, credentials or confidential media information. Report security issues privately to the repository maintainer rather than posting secrets in public issues.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please include minimal, non-sensitive SRT examples with bug reports.
 
 ## License
 
